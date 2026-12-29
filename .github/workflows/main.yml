@@ -1,0 +1,48 @@
+
+name: Publicar beta en Telegram
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  telegram:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar ZIP de la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh release download "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "Shorts_Maker_45_v3_10_0_BETA.zip" \
+            --dir dist
+
+      - name: Enviar beta a Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+
+          FILE="dist/Shorts_Maker_45_v3_10_0_BETA.zip"
+          test -f "$FILE"
+
+          curl --fail --silent --show-error \
+            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "document=@${FILE}" \
+            -F "caption=SHORTS MAKER 45 v3.10.0 BETA 🚀
+
+          ¡Ya está disponible la beta!
+
+          Captura de YouTube, Whisper, Groq, encuadre automático y generación de Shorts con IA.
+
+          Límite: 30 Shorts por usuario.
+
+          ¡Descarga y disfruta la beta!"
