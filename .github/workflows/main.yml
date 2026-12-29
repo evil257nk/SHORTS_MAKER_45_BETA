@@ -4,6 +4,12 @@ name: Publicar beta en Telegram
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta de la version publicada"
+        required: true
+        default: "v3.10.0-beta"
 
 permissions:
   contents: read
@@ -16,9 +22,10 @@ jobs:
       - name: Descargar ZIP de la version
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           mkdir -p dist
-          gh release download "$GITHUB_REF_NAME" \
+          gh release download "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
             --pattern "Shorts_Maker_45_v3_10_0_BETA.zip" \
             --dir dist
